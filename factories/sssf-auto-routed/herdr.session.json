@@ -1,0 +1,36 @@
+{
+  "sessionName": "siah-sssf-auto-routed",
+  "integration": "pi",
+  "panes": [
+    {
+      "paneId": "pane-1-prd-planner",
+      "agentSlug": "prd-planner",
+      "workdir": "factories/sssf-auto-routed/agents/prd-planner",
+      "command": "pi --mode json --provider google --model gemini-4-neon:high --tools read,grep,find,ls --system-prompt ./system-prompt.md"
+    },
+    {
+      "paneId": "pane-2-ft-builder",
+      "agentSlug": "ft-builder",
+      "workdir": "factories/sssf-auto-routed/agents/ft-builder",
+      "command": "pi --mode json --provider google --model gemini-4-neon:high --tools read,write,edit,bash --system-prompt ./system-prompt.md"
+    },
+    {
+      "paneId": "pane-3-ft-tester",
+      "agentSlug": "ft-tester",
+      "workdir": "factories/sssf-auto-routed/agents/ft-tester",
+      "command": "pi --mode json --provider opencode-go --model deepseek-v4.1-flash:off --tools bash,read --system-prompt ./system-prompt.md"
+    },
+    {
+      "paneId": "pane-4-ft-fixer",
+      "agentSlug": "ft-fixer",
+      "workdir": "factories/sssf-auto-routed/agents/ft-fixer",
+      "command": "pi --mode json --provider anthropic --model claude-opus-5-5:high --tools read,edit,bash --system-prompt ./system-prompt.md"
+    },
+    {
+      "paneId": "pane-5-ft-committer",
+      "agentSlug": "ft-committer",
+      "workdir": "factories/sssf-auto-routed/agents/ft-committer",
+      "command": "pi --mode json --provider zhipu --model glm-5.3-flash:off --tools bash,read --system-prompt ./system-prompt.md"
+    }
+  ]
+}

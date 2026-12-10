@@ -1,0 +1,22 @@
+{
+  "harness": "pi",
+  "agentSlug": "ft-committer",
+  "provider": "zhipu",
+  "model": "glm-5.3-flash",
+  "thinkingLevel": "off",
+  "mode": "json",
+  "tools": [
+    "bash",
+    "read"
+  ],
+  "maxTurns": 10,
+  "workspaceIsolation": "git-worktree",
+  "skills": [
+    "deterministic-git-commit"
+  ],
+  "isolationBoundary": {
+    "allowCrossAgentMcp": false,
+    "allowCrossAgentTools": false,
+    "envelopeOnlyHandoff": true
+  }
+}

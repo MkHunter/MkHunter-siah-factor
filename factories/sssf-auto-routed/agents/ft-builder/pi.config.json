@@ -1,0 +1,25 @@
+{
+  "harness": "pi",
+  "agentSlug": "ft-builder",
+  "provider": "google",
+  "model": "gemini-4-neon",
+  "thinkingLevel": "high",
+  "mode": "json",
+  "tools": [
+    "read",
+    "write",
+    "edit",
+    "bash"
+  ],
+  "maxTurns": 10,
+  "workspaceIsolation": "git-worktree",
+  "skills": [
+    "worktree-feature-build",
+    "sssf-envelope-emit"
+  ],
+  "isolationBoundary": {
+    "allowCrossAgentMcp": false,
+    "allowCrossAgentTools": false,
+    "envelopeOnlyHandoff": true
+  }
+}

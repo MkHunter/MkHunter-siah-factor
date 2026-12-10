@@ -1,0 +1,10 @@
+{
+  "isolatedForAgent": "ft-committer",
+  "mcpServers": {
+    "mcp-github-pr-scoped": {
+      "transport": "stdio",
+      "scope": "isolated-agent-only",
+      "readOnly": false
+    }
+  }
+}

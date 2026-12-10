@@ -1,0 +1,112 @@
+id: base-template
+slug: base-template
+name: General-Purpose Base Factory Template
+department: Unassigned (Define via /grill-me)
+version: 1.0.0
+status: template
+description: >
+  Department-agnostic starter factory blueprint. Clone and refine with the Lead Factory Manager
+  using /grill-me to customize responsibilities, SOPs, inputs/outputs, isolated sub-agents,
+  models, tools, MCP servers, handoff protocols, and KPIs.
+runtime:
+  harness: pi
+  multiplexer: herdr
+  executionMode: bounded-phase-dag
+budget:
+  monthlyCapUsd: 250.0
+  sessionTokenLimit: 120000
+  alertThresholdPct: 80
+inputs:
+  schema:
+    type: object
+    required: [objective, requestPayload]
+    properties:
+      objective: { type: string }
+      requestPayload: { type: object }
+outputs:
+  schema:
+    type: object
+    required: [status, deliverable, auditSummary]
+    properties:
+      status: { type: string, enum: [completed, escalated, rejected] }
+      deliverable: { type: object }
+      auditSummary: { type: string }
+sops:
+  - "1. Intake & Normalize: Validate incoming request payload against input schema."
+  - "2. Specialist Execution: Execute bounded domain work with strictly isolated tools."
+  - "3. Product Owner Gate: Pause for mid-way approval before external side effects."
+  - "4. Deterministic Verification & Delivery: Validate output envelope via code gate."
+kpis:
+  - key: gate_pass_rate
+    label: First-Pass Gate Rate
+    unit: "%"
+    target: 92
+  - key: avg_cycle_time_sec
+    label: Mean Session Cycle Time
+    unit: "s"
+    target: 180
+  - key: cost_per_session_usd
+    label: Cost per Completed Run
+    unit: "$"
+    target: 0.45
+subAgents:
+  - slug: intake-coordinator
+    name: Intake & Triage Agent
+    role: Normalizes input triggers, checks SOP completeness, emits typed IntakeEnvelope.
+    swimlane: agent
+    provider: google
+    model: gemini-2.5-flash
+    thinkingLevel: low
+    allowedTools: [read]
+    mcpServers: []
+    skills: [intake-normalization]
+    approvalRequired: false
+    systemPrompt: |
+      You are the Intake & Triage sub-agent. Validate the incoming payload against SOP requirements,
+      extract structured fields, and emit a strict IntakeEnvelope JSON without executing external mutations.
+  - slug: domain-specialist
+    name: Domain Specialist Agent
+    role: Executes the core departmental process using strictly scoped tools and MCP integrations.
+    swimlane: agent
+    provider: anthropic
+    model: claude-sonnet-4-5
+    thinkingLevel: medium
+    allowedTools: [read, write]
+    mcpServers: []
+    skills: [domain-execution]
+    approvalRequired: true
+    approvalPrompt: "Review the Domain Specialist's proposed deliverable envelope before final verification and dispatch."
+    systemPrompt: |
+      You are the Domain Specialist sub-agent. Follow the factory SOP strictly, operate only with
+      your assigned isolated tools, and propose a typed DeliverableEnvelope for Product Owner review.
+  - slug: quality-verifier
+    name: Verification & Delivery Gate
+    role: Performs deterministic schema/policy validation and packages the final OutputEnvelope.
+    swimlane: code
+    provider: openai
+    model: gpt-4o-mini
+    thinkingLevel: off
+    allowedTools: [read]
+    mcpServers: []
+    skills: [envelope-verification]
+    approvalRequired: false
+    systemPrompt: |
+      You are the Verification & Delivery agent. Verify compliance with acceptance criteria,
+      check policy boundaries, and emit the final verified OutputEnvelope.
+handoffs:
+  - from: intake-coordinator
+    to: domain-specialist
+    protocolType: typed-json-envelope
+    envelopeName: IntakeEnvelopeV1
+    requiredFields: [requestId, normalizedObjective, priority, contextSummary]
+    deterministicGate: validate_intake_schema
+    maxRetries: 2
+    onFailure: reprompt
+  - from: domain-specialist
+    to: quality-verifier
+    protocolType: human-approval-gate
+    envelopeName: DeliverableEnvelopeV1
+    requiredFields: [deliverableType, summary, artifacts, riskFlags]
+    deterministicGate: verify_deliverable_policy_and_po_approval
+    maxRetries: 2
+    onFailure: escalate-to-po

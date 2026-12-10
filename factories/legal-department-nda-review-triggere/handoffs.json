@@ -1,0 +1,34 @@
+[
+  {
+    "id": "ho_mwzyl35w_obyeyx",
+    "from": "intake-triage",
+    "to": "domain-specialist",
+    "protocolType": "typed-json-envelope",
+    "envelopeName": "intake_triageEnvelopeV1",
+    "requiredFields": [
+      "status",
+      "summary",
+      "artifacts",
+      "riskFlags"
+    ],
+    "deterministicGate": "validate_intake_triage_envelope",
+    "maxRetries": 2,
+    "onFailure": "reprompt"
+  },
+  {
+    "id": "ho_mwzyl35w_nbrgrl",
+    "from": "domain-specialist",
+    "to": "verification-dispatcher",
+    "protocolType": "human-approval-gate",
+    "envelopeName": "domain_specialistEnvelopeV1",
+    "requiredFields": [
+      "status",
+      "summary",
+      "artifacts",
+      "riskFlags"
+    ],
+    "deterministicGate": "validate_domain_specialist_envelope",
+    "maxRetries": 2,
+    "onFailure": "escalate-to-po"
+  }
+]

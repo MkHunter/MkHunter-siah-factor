@@ -1,0 +1,10 @@
+{
+  "isolatedForAgent": "verification-dispatcher",
+  "mcpServers": {
+    "mcp-docusign-write-scoped": {
+      "transport": "stdio",
+      "scope": "isolated-agent-only",
+      "readOnly": false
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "sessionName": "siah-legal-department-nda-review-triggere",
+  "integration": "pi",
+  "panes": [
+    {
+      "paneId": "pane-1-intake-triage",
+      "agentSlug": "intake-triage",
+      "workdir": "factories/legal-department-nda-review-triggere/agents/intake-triage",
+      "command": "pi --mode json --provider google --model gemini-2.5-flash:low --tools clause_extract --system-prompt ./system-prompt.md"
+    },
+    {
+      "paneId": "pane-2-domain-specialist",
+      "agentSlug": "domain-specialist",
+      "workdir": "factories/legal-department-nda-review-triggere/agents/domain-specialist",
+      "command": "pi --mode json --provider anthropic --model claude-sonnet-4-5:high --tools clause_extract,policy_diff --system-prompt ./system-prompt.md"
+    },
+    {
+      "paneId": "pane-3-verification-dispatcher",
+      "agentSlug": "verification-dispatcher",
+      "workdir": "factories/legal-department-nda-review-triggere/agents/verification-dispatcher",
+      "command": "pi --mode json --provider openai --model gpt-4.1-mini:off --tools redline_export,approval_stamp --system-prompt ./system-prompt.md"
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+id: fac_mwzyl35v_pyp1sp
+slug: legal-department-nda-review-triggere
+name: Legal department NDA review triggered by inbound PDF con
+department: Legal
+version: 1.0.1
+status: active
+description: Legal department NDA review triggered by inbound PDF contract, output is redlined summary
+runtime:
+  harness: pi
+  multiplexer: herdr
+  executionMode: bounded-phase-dag
+budget:
+  monthlyCapUsd: 350
+  spentUsd: 0.04917
+  sessionTokenLimit: 120000
+  alertThresholdPct: 80
+harnessComponents:
+  contextState:
+    compactionThresholdPct: 65
+    envelopeSummaryMode: typed-delta-json
+    stateRetentionTurns: 12
+    stripVerboseToolMetadata: true
+  agentControl:
+    maxRetriesPerPhase: 2
+    stallTimeoutSec: 90
+    earlyStopGuard: true
+  actionInterfaces:
+    strictToolAllowlist: true
+    normalizeMcpErrors: true
+    schemaCoercion: strict
+  verificationRecovery:
+    preStopVerifier: true
+    deterministicGateImmutable: true
+    selfRepairFeedbackInjection: true
+inputs:
+  schema:
+    type: object
+    required:
+      - objective
+      - requestPayload
+    properties:
+      objective:
+        type: string
+      requestPayload:
+        type: object
+outputs:
+  schema:
+    type: object
+    required:
+      - status
+      - deliverable
+      - auditSummary
+    properties:
+      status:
+        type: string
+        enum:
+          - completed
+          - escalated
+          - rejected
+      deliverable:
+        type: object
+      auditSummary:
+        type: string
+sops:
+  - '1. Intake & Normalize: Validate incoming request payload against input schema.'
+  - '2. Specialist Execution: Execute bounded domain work with strictly isolated tools.'
+  - '3. Product Owner Gate: Pause for mid-way approval before external side effects.'
+  - '4. Deterministic Verification & Delivery: Validate output envelope via code gate.'
+kpis:
+  - key: gate_pass_rate
+    label: First-Pass Gate Rate
+    unit: '%'
+    value: 94
+    target: 92
+    trend: +0.0%
+  - key: cycle_time_sec
+    label: Mean Cycle Time
+    unit: s
+    value: 120
+    target: 180
+    trend: 0.0%
+  - key: cost_per_run_usd
+    label: Cost per Run
+    unit: $
+    value: 0.22
+    target: 0.45
+    trend: 0.0%
+subAgents:
+  - slug: intake-triage
+    name: Legal Intake & Triage
+    role: >-
+      Validates incoming triggers for Legal department NDA review triggered by inbound PDF con and normalizes
+      inputs into IntakeEnvelopeV1.
+    swimlane: agent
+    provider: google
+    model: gemini-2.5-flash
+    thinkingLevel: low
+    workspaceIsolation: isolated-dir
+    allowedTools:
+      - clause_extract
+    mcpServers:
+      - mcp-docusign-ro
+    skills:
+      - intake-normalization
+      - input-schema-guard
+    approvalRequired: false
+    maxTurns: 8
+  - slug: domain-specialist
+    name: Legal Execution Specialist
+    role: >-
+      Executes core Legal department NDA review triggered by inbound PDF con analysis & deliverable drafting
+      with strictly isolated tools.
+    swimlane: agent
+    provider: anthropic
+    model: claude-sonnet-4-5
+    thinkingLevel: high
+    workspaceIsolation: isolated-dir
+    allowedTools:
+      - clause_extract
+      - policy_diff
+    mcpServers:
+      - mcp-docusign-ro
+      - mcp-legal-kb-ro
+    skills:
+      - legal-department-nda-review-triggere-sop
+      - policy-compliance-check
+    approvalRequired: true
+    maxTurns: 8
+  - slug: verification-dispatcher
+    name: Deterministic Verification & Dispatch Gate
+    role: >-
+      Verifies typed handoff envelope, confirms PO approval signature, and disposes final Legal department NDA
+      review triggered by inbound PDF con outputs.
+    swimlane: code
+    provider: openai
+    model: gpt-4.1-mini
+    thinkingLevel: 'off'
+    workspaceIsolation: isolated-dir
+    allowedTools:
+      - redline_export
+      - approval_stamp
+    mcpServers:
+      - mcp-docusign-write-scoped
+    skills:
+      - deterministic-schema-gate
+      - audit-envelope-packager
+    approvalRequired: false
+    maxTurns: 8

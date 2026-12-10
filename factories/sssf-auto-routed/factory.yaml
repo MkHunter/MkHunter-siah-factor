@@ -1,0 +1,298 @@
+id: fac_sssf_router
+slug: sssf-auto-routed
+name: Auto-Routed Feature Factory
+department: IT & Engineering
+version: 2.0.0
+status: active
+description: >-
+  Super-Simple-Software-Factory with LiteLLM-inspired System-1 Decision Classifiers (Classifier A & B) on Pi +
+  Herdr. Planner writes PRD documents and dynamically decomposes 1..N features with explicit dependencies;
+  each feature spawns its own subflow (parallel or dependency-gated) classified individually by Classifier B
+  through Build → Test → Bounded Fix→Test → Deterministic Commit.
+runtime:
+  harness: pi
+  multiplexer: herdr
+  executionMode: bounded-phase-dag
+budget:
+  monthlyCapUsd: 900
+  spentUsd: 126.4
+  sessionTokenLimit: 260000
+  alertThresholdPct: 80
+harnessComponents:
+  topology: sssf-parallel-branches
+  classifiers:
+    - key: classifier-a
+      name: Classifier A
+      placement: Request → Planner (PRD)
+      targetAgentSlug: prd-planner
+      enabled: false
+      decisionModel: jev
+      defaultModel:
+        provider: google
+        model: gemini-4-neon
+        thinkingLevel: high
+        label: Gemini 4 Neon High
+      tiers:
+        - key: simple
+          label: Simple
+          subtitle: smallest cheapest model
+          color: emerald
+          provider: opencode-go
+          model: kimi-k3.1-pro
+          thinkingLevel: high
+          modelLabel: Kimi K3.1 Pro
+        - key: medium
+          label: Medium
+          subtitle: mid-size model
+          color: blue
+          provider: google
+          model: gemini-4-neon
+          thinkingLevel: high
+          modelLabel: Gemini 4 Neon High
+        - key: complex
+          label: Complex
+          subtitle: frontier model
+          color: rose
+          provider: anthropic
+          model: claude-opus-5-5
+          thinkingLevel: high
+          modelLabel: Claude Opus 5.5
+        - key: reasoning
+          label: Reasoning
+          subtitle: frontier model high effort
+          color: amber
+          provider: anthropic
+          model: claude-fable-5-2
+          thinkingLevel: high
+          modelLabel: Claude Fable 5.2
+      guards:
+        enableContextEscalation: true
+        contextEscalationTokens: 48000
+        sessionAffinity: true
+        keywordOverrides:
+          - keyword: architecture
+            tierKey: reasoning
+          - keyword: migration
+            tierKey: reasoning
+          - keyword: typo
+            tierKey: simple
+    - key: classifier-b
+      name: Classifier B
+      placement: Per-Feature Subflow (ft-1..ft-N Build)
+      targetAgentSlug: ft-builder
+      enabled: false
+      decisionModel: jev
+      defaultModel:
+        provider: google
+        model: gemini-4-neon
+        thinkingLevel: high
+        label: Gemini 4 Neon High
+      tiers:
+        - key: simple
+          label: Simple
+          subtitle: smallest cheapest model
+          color: emerald
+          provider: opencode-go
+          model: deepseek-v4.1-flash
+          thinkingLevel: high
+          modelLabel: DeepSeek V4.1 Flash
+        - key: medium
+          label: Medium
+          subtitle: mid-size model
+          color: blue
+          provider: opencode-go
+          model: kimi-k3.1-pro
+          thinkingLevel: high
+          modelLabel: Kimi K3.1 Pro
+        - key: complex
+          label: Complex
+          subtitle: frontier model
+          color: rose
+          provider: google
+          model: gemini-4-neon
+          thinkingLevel: high
+          modelLabel: Gemini 4 Neon High
+        - key: frontier
+          label: Frontier
+          subtitle: frontier model high effort
+          color: amber
+          provider: anthropic
+          model: claude-opus-5-5
+          thinkingLevel: high
+          modelLabel: Claude Opus 5.5
+      guards:
+        enableContextEscalation: true
+        contextEscalationTokens: 64000
+        sessionAffinity: true
+        keywordOverrides:
+          - keyword: concurrency
+            tierKey: frontier
+          - keyword: security
+            tierKey: frontier
+          - keyword: rename
+            tierKey: simple
+  contextState:
+    compactionThresholdPct: 72
+    envelopeSummaryMode: prd-feature-delta
+    stateRetentionTurns: 14
+  agentControl:
+    maxRetriesPerPhase: 3
+    stallTimeoutSec: 120
+    earlyStopGuard: true
+    boundedFixMaxLoops: 3
+  actionInterfaces:
+    strictToolAllowlist: true
+    normalizeMcpErrors: true
+    schemaCoercion: strict
+  verificationRecovery:
+    preStopVerifier: true
+    deterministicGateImmutable: true
+    selfRepairFeedbackInjection: true
+inputs:
+  required:
+    - request
+    - repo
+outputs:
+  required:
+    - prdDocs
+    - features
+    - branchCommits
+    - routingAudit
+    - gatesPassed
+sops:
+  - >-
+    SOP-SSSF-01: System-1 Classifier A routes incoming request to optimal Planner model (or Planner default
+    model when disabled).
+  - >-
+    SOP-SSSF-02: Planner focuses strictly on authoring PRD documents and emitting a typed list of 1..N
+    features with explicit dependency edges (Envelope + Gates).
+  - >-
+    SOP-SSSF-03: Spin up one isolated feature subflow per PRD feature. Independent features run in parallel;
+    dependent features wait until their upstream feature commits. Classifier B evaluates each feature
+    individually to select its Build model, followed by Build (Envelope+Gates) → Test → Bounded Fix→Test (≤3)
+    → Deterministic Commit.
+kpis:
+  - key: router_cost_savings_pct
+    label: Auto-Router Cost Savings
+    unit: '%'
+    value: 44.8
+    target: 35
+    trend: +9.2%
+  - key: bounded_fix_convergence
+    label: Bounded Fix→Test Convergence
+    unit: '%'
+    value: 96.5
+    target: 92
+    trend: +4.1%
+  - key: parallel_speedup
+    label: Parallel Branch Speedup
+    unit: x
+    value: 2.3
+    target: 2
+    trend: +0.3x
+  - key: gate_first_pass_pct
+    label: Envelope + Gate Pass Rate
+    unit: '%'
+    value: 93.2
+    target: 90
+    trend: +2.8%
+subAgents:
+  - slug: prd-planner
+    name: Planner (PRD Documents)
+    role: >-
+      Focuses strictly on authoring PRD documents and outputting the discrete list of 1..N features and their
+      dependency graph.
+    swimlane: agent
+    provider: google
+    model: gemini-4-neon
+    thinkingLevel: high
+    workspaceIsolation: isolated-dir
+    allowedTools:
+      - read
+      - grep
+      - find
+      - ls
+    mcpServers:
+      - mcp-github-ro
+      - mcp-linear-ro
+    skills:
+      - prd-spec-authoring
+      - feature-dependency-decomposition
+    approvalRequired: false
+    maxTurns: 10
+  - slug: ft-builder
+    name: Build (Feature Subflow)
+    role: >-
+      Implements a single PRD feature slice inside an isolated git worktree using the model selected for that
+      feature by Classifier B.
+    swimlane: agent
+    provider: google
+    model: gemini-4-neon
+    thinkingLevel: high
+    workspaceIsolation: git-worktree
+    allowedTools:
+      - read
+      - write
+      - edit
+      - bash
+    mcpServers: []
+    skills:
+      - worktree-feature-build
+      - sssf-envelope-emit
+    approvalRequired: false
+    maxTurns: 10
+  - slug: ft-tester
+    name: Test (Deterministic Verification)
+    role: Runs automated unit, integration, and typecheck suites on each individual feature branch worktree.
+    swimlane: code
+    provider: opencode-go
+    model: deepseek-v4.1-flash
+    thinkingLevel: 'off'
+    workspaceIsolation: git-worktree
+    allowedTools:
+      - bash
+      - read
+    mcpServers: []
+    skills:
+      - deterministic-test-runner
+    approvalRequired: false
+    maxTurns: 10
+  - slug: ft-fixer
+    name: Fix (Bounded Fix→Test Loop)
+    role: >-
+      Applies targeted diagnostic patches on failing feature tests within a strictly bounded retry ceiling
+      (max 3 loops).
+    swimlane: agent
+    provider: anthropic
+    model: claude-opus-5-5
+    thinkingLevel: high
+    workspaceIsolation: git-worktree
+    allowedTools:
+      - read
+      - edit
+      - bash
+    mcpServers: []
+    skills:
+      - bounded-root-cause-fix
+      - regression-guard
+    approvalRequired: false
+    maxTurns: 10
+  - slug: ft-committer
+    name: Commit (Code Disposes)
+    role: >-
+      Deterministically verifies feature envelopes & green tests, executes scoped git commit, and unlocks
+      dependent features.
+    swimlane: code
+    provider: zhipu
+    model: glm-5.3-flash
+    thinkingLevel: 'off'
+    workspaceIsolation: git-worktree
+    allowedTools:
+      - bash
+      - read
+    mcpServers:
+      - mcp-github-pr-scoped
+    skills:
+      - deterministic-git-commit
+    approvalRequired: false
+    maxTurns: 10

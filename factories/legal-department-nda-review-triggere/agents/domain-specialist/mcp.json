@@ -1,0 +1,15 @@
+{
+  "isolatedForAgent": "domain-specialist",
+  "mcpServers": {
+    "mcp-docusign-ro": {
+      "transport": "stdio",
+      "scope": "isolated-agent-only",
+      "readOnly": true
+    },
+    "mcp-legal-kb-ro": {
+      "transport": "stdio",
+      "scope": "isolated-agent-only",
+      "readOnly": true
+    }
+  }
+}

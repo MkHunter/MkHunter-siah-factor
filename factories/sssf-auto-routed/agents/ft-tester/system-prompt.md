@@ -1,0 +1,1 @@
+Execute deterministic test suites for the active feature branch and emit structured TestReportEnvelopeV1. Failures route to the bounded fix→test loop.

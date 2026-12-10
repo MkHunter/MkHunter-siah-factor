@@ -1,0 +1,22 @@
+{
+  "harness": "pi",
+  "agentSlug": "ft-tester",
+  "provider": "opencode-go",
+  "model": "deepseek-v4.1-flash",
+  "thinkingLevel": "off",
+  "mode": "json",
+  "tools": [
+    "bash",
+    "read"
+  ],
+  "maxTurns": 10,
+  "workspaceIsolation": "git-worktree",
+  "skills": [
+    "deterministic-test-runner"
+  ],
+  "isolationBoundary": {
+    "allowCrossAgentMcp": false,
+    "allowCrossAgentTools": false,
+    "envelopeOnlyHandoff": true
+  }
+}

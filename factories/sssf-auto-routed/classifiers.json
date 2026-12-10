@@ -1,0 +1,156 @@
+{
+  "topology": "sssf-parallel-branches",
+  "branches": [],
+  "classifiers": [
+    {
+      "key": "classifier-a",
+      "name": "Classifier A",
+      "placement": "Request → Planner (PRD)",
+      "targetAgentSlug": "prd-planner",
+      "enabled": false,
+      "decisionModel": "jev",
+      "defaultModel": {
+        "provider": "google",
+        "model": "gemini-4-neon",
+        "thinkingLevel": "high",
+        "label": "Gemini 4 Neon High"
+      },
+      "tiers": [
+        {
+          "key": "simple",
+          "label": "Simple",
+          "subtitle": "smallest cheapest model",
+          "color": "emerald",
+          "provider": "opencode-go",
+          "model": "kimi-k3.1-pro",
+          "thinkingLevel": "high",
+          "modelLabel": "Kimi K3.1 Pro"
+        },
+        {
+          "key": "medium",
+          "label": "Medium",
+          "subtitle": "mid-size model",
+          "color": "blue",
+          "provider": "google",
+          "model": "gemini-4-neon",
+          "thinkingLevel": "high",
+          "modelLabel": "Gemini 4 Neon High"
+        },
+        {
+          "key": "complex",
+          "label": "Complex",
+          "subtitle": "frontier model",
+          "color": "rose",
+          "provider": "anthropic",
+          "model": "claude-opus-5-5",
+          "thinkingLevel": "high",
+          "modelLabel": "Claude Opus 5.5"
+        },
+        {
+          "key": "reasoning",
+          "label": "Reasoning",
+          "subtitle": "frontier model high effort",
+          "color": "amber",
+          "provider": "anthropic",
+          "model": "claude-fable-5-2",
+          "thinkingLevel": "high",
+          "modelLabel": "Claude Fable 5.2"
+        }
+      ],
+      "guards": {
+        "enableContextEscalation": true,
+        "contextEscalationTokens": 48000,
+        "sessionAffinity": true,
+        "keywordOverrides": [
+          {
+            "keyword": "architecture",
+            "tierKey": "reasoning"
+          },
+          {
+            "keyword": "migration",
+            "tierKey": "reasoning"
+          },
+          {
+            "keyword": "typo",
+            "tierKey": "simple"
+          }
+        ]
+      }
+    },
+    {
+      "key": "classifier-b",
+      "name": "Classifier B",
+      "placement": "Per-Feature Subflow (ft-1..ft-N Build)",
+      "targetAgentSlug": "ft-builder",
+      "enabled": false,
+      "decisionModel": "jev",
+      "defaultModel": {
+        "provider": "google",
+        "model": "gemini-4-neon",
+        "thinkingLevel": "high",
+        "label": "Gemini 4 Neon High"
+      },
+      "tiers": [
+        {
+          "key": "simple",
+          "label": "Simple",
+          "subtitle": "smallest cheapest model",
+          "color": "emerald",
+          "provider": "opencode-go",
+          "model": "deepseek-v4.1-flash",
+          "thinkingLevel": "high",
+          "modelLabel": "DeepSeek V4.1 Flash"
+        },
+        {
+          "key": "medium",
+          "label": "Medium",
+          "subtitle": "mid-size model",
+          "color": "blue",
+          "provider": "opencode-go",
+          "model": "kimi-k3.1-pro",
+          "thinkingLevel": "high",
+          "modelLabel": "Kimi K3.1 Pro"
+        },
+        {
+          "key": "complex",
+          "label": "Complex",
+          "subtitle": "frontier model",
+          "color": "rose",
+          "provider": "google",
+          "model": "gemini-4-neon",
+          "thinkingLevel": "high",
+          "modelLabel": "Gemini 4 Neon High"
+        },
+        {
+          "key": "frontier",
+          "label": "Frontier",
+          "subtitle": "frontier model high effort",
+          "color": "amber",
+          "provider": "anthropic",
+          "model": "claude-opus-5-5",
+          "thinkingLevel": "high",
+          "modelLabel": "Claude Opus 5.5"
+        }
+      ],
+      "guards": {
+        "enableContextEscalation": true,
+        "contextEscalationTokens": 64000,
+        "sessionAffinity": true,
+        "keywordOverrides": [
+          {
+            "keyword": "concurrency",
+            "tierKey": "frontier"
+          },
+          {
+            "keyword": "security",
+            "tierKey": "frontier"
+          },
+          {
+            "keyword": "rename",
+            "tierKey": "simple"
+          }
+        ]
+      }
+    }
+  ]
+}

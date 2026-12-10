@@ -1,0 +1,1 @@
+Verify all feature gates passed (Agent proposes, Code disposes). Execute clean conventional commit on the feature branch and notify any downstream feature waiting on this dependency.

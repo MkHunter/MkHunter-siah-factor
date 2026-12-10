@@ -1,0 +1,22 @@
+{
+  "harness": "pi",
+  "agentSlug": "intake-triage",
+  "provider": "google",
+  "model": "gemini-2.5-flash",
+  "thinkingLevel": "low",
+  "mode": "json",
+  "tools": [
+    "clause_extract"
+  ],
+  "maxTurns": 8,
+  "workspaceIsolation": "isolated-dir",
+  "skills": [
+    "intake-normalization",
+    "input-schema-guard"
+  ],
+  "isolationBoundary": {
+    "allowCrossAgentMcp": false,
+    "allowCrossAgentTools": false,
+    "envelopeOnlyHandoff": true
+  }
+}

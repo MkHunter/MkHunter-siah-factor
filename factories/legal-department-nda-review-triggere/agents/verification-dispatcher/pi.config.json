@@ -1,0 +1,23 @@
+{
+  "harness": "pi",
+  "agentSlug": "verification-dispatcher",
+  "provider": "openai",
+  "model": "gpt-4.1-mini",
+  "thinkingLevel": "off",
+  "mode": "json",
+  "tools": [
+    "redline_export",
+    "approval_stamp"
+  ],
+  "maxTurns": 8,
+  "workspaceIsolation": "isolated-dir",
+  "skills": [
+    "deterministic-schema-gate",
+    "audit-envelope-packager"
+  ],
+  "isolationBoundary": {
+    "allowCrossAgentMcp": false,
+    "allowCrossAgentTools": false,
+    "envelopeOnlyHandoff": true
+  }
+}

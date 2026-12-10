@@ -1,0 +1,15 @@
+{
+  "isolatedForAgent": "prd-planner",
+  "mcpServers": {
+    "mcp-github-ro": {
+      "transport": "stdio",
+      "scope": "isolated-agent-only",
+      "readOnly": true
+    },
+    "mcp-linear-ro": {
+      "transport": "stdio",
+      "scope": "isolated-agent-only",
+      "readOnly": true
+    }
+  }
+}

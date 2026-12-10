@@ -1,0 +1,65 @@
+[
+  {
+    "id": "ho_sssf_1",
+    "from": "prd-planner",
+    "to": "ft-builder",
+    "protocolType": "gate-verified-handoff",
+    "envelopeName": "PRDPlanEnvelopeV1",
+    "requiredFields": [
+      "prdDocument",
+      "features",
+      "dependencyGraph"
+    ],
+    "deterministicGate": "validate_prd_and_feature_dag",
+    "maxRetries": 2,
+    "onFailure": "reprompt"
+  },
+  {
+    "id": "ho_sssf_2",
+    "from": "ft-builder",
+    "to": "ft-tester",
+    "protocolType": "typed-json-envelope",
+    "envelopeName": "BuildEnvelopeV1",
+    "requiredFields": [
+      "featureId",
+      "worktreePath",
+      "changedFiles",
+      "routedModel"
+    ],
+    "deterministicGate": "validate_build_envelope_and_lint",
+    "maxRetries": 2,
+    "onFailure": "reprompt"
+  },
+  {
+    "id": "ho_sssf_3",
+    "from": "ft-tester",
+    "to": "ft-fixer",
+    "protocolType": "gate-verified-handoff",
+    "envelopeName": "TestFailureEnvelopeV1",
+    "requiredFields": [
+      "featureId",
+      "failedTests",
+      "stackTraces",
+      "loopIteration"
+    ],
+    "deterministicGate": "bounded_fix_loop_guard_max_3",
+    "maxRetries": 3,
+    "onFailure": "reprompt"
+  },
+  {
+    "id": "ho_sssf_4",
+    "from": "ft-fixer",
+    "to": "ft-committer",
+    "protocolType": "code-disposes",
+    "envelopeName": "VerifiedFeatureEnvelopeV1",
+    "requiredFields": [
+      "featureId",
+      "commitMessage",
+      "testsPassed",
+      "gateSignature"
+    ],
+    "deterministicGate": "verify_green_tests_and_commit",
+    "maxRetries": 1,
+    "onFailure": "escalate-to-po"
+  }
+]

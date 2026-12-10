@@ -1,0 +1,23 @@
+{
+  "harness": "pi",
+  "agentSlug": "domain-specialist",
+  "provider": "anthropic",
+  "model": "claude-sonnet-4-5",
+  "thinkingLevel": "high",
+  "mode": "json",
+  "tools": [
+    "clause_extract",
+    "policy_diff"
+  ],
+  "maxTurns": 8,
+  "workspaceIsolation": "isolated-dir",
+  "skills": [
+    "legal-department-nda-review-triggere-sop",
+    "policy-compliance-check"
+  ],
+  "isolationBoundary": {
+    "allowCrossAgentMcp": false,
+    "allowCrossAgentTools": false,
+    "envelopeOnlyHandoff": true
+  }
+}

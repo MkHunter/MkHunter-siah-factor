@@ -1,0 +1,25 @@
+{
+  "harness": "pi",
+  "agentSlug": "prd-planner",
+  "provider": "google",
+  "model": "gemini-4-neon",
+  "thinkingLevel": "high",
+  "mode": "json",
+  "tools": [
+    "read",
+    "grep",
+    "find",
+    "ls"
+  ],
+  "maxTurns": 10,
+  "workspaceIsolation": "isolated-dir",
+  "skills": [
+    "prd-spec-authoring",
+    "feature-dependency-decomposition"
+  ],
+  "isolationBoundary": {
+    "allowCrossAgentMcp": false,
+    "allowCrossAgentTools": false,
+    "envelopeOnlyHandoff": true
+  }
+}

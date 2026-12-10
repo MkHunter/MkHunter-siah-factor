@@ -1,0 +1,10 @@
+{
+  "isolatedForAgent": "intake-triage",
+  "mcpServers": {
+    "mcp-docusign-ro": {
+      "transport": "stdio",
+      "scope": "isolated-agent-only",
+      "readOnly": true
+    }
+  }
+}
